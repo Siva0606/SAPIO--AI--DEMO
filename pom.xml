@@ -2,10 +2,10 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.velox.training</groupId>
-    <artifactId>training-parent-Siva</artifactId>
+    <artifactId>training-parent</artifactId>
     <version>1.0-SNAPSHOT</version>
     <modules>
-        <module>training-serversideplugin-Siva</module>
+        <module>training-serversideplugin</module>
    
     </modules>
     <packaging>pom</packaging>
