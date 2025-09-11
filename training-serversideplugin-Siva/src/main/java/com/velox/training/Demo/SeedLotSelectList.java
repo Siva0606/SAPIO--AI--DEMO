@@ -24,8 +24,13 @@ import com.velox.training.model.C_SeedLotModel;
 
 public class SeedLotSelectList extends ExemplarVeloxServerPlugin<SelectionListContext> implements SelectionListPlugin {
 
-    /**
-     * 
+	/**
+     * Main plugin execution method.
+     * Retrieves Seed Lot IDs from the selected Cell Culture Batch record.
+     *
+     * @param context The selection list context containing the selected record.
+     * @return PluginResult containing a list of Seed Lot IDs.
+     * @throws Throwable if any error occurs during processing.
      */
 
     @Override
@@ -40,11 +45,14 @@ public class SeedLotSelectList extends ExemplarVeloxServerPlugin<SelectionListCo
         logInfo("Retrieved seed Lots:"+ seedLots);
         
         List<Object> seedLotIds = getSeedLotID(seedLots);
+        
+
         return new PluginResult(true, seedLotIds);
     }
 
     /**
      * 
+     * Converts the selected DataRecord into a typed Cell Culture Batch model.
      * @param context
      * @return
      * @throws Exception
@@ -54,25 +62,27 @@ public class SeedLotSelectList extends ExemplarVeloxServerPlugin<SelectionListCo
     }
 
    /**
-    * 
+    * Retrieves child Cell Line records from the given Cell Culture Batch.
     * @param cellBatch
     * @return
     * @throws Exception
     */
     private List<C_CellLineModelModel> getCellLines(C_CellCultureBatchModel cellBatch) throws Exception {
-    	relationshipMan.loadChildren(cellBatch, C_CellLineModelModel.DATA_TYPE_NAME);
+    	relationshipMan.loadChildren(cellBatch, C_CellLineModelModel.class);
 		List<C_CellLineModelModel> cellLines = CollectionUtils.flattenCollectionRemoveDuplicates(RecordModelUtil.getFromAll(Arrays.asList(cellBatch),Children.ofType(C_CellLineModelModel.class)));
 
         
 
-        if (cellLines == null || cellLines.isEmpty()) {
-            logWarning("No ancestor labs found for Maintenance Record: " + cellBatch.getDataRecordName());
+
+		if (cellLines.isEmpty()) {
+            logWarning("No cell lines are found for the cell batch record: " + cellBatch.getDataRecordName());
             return Collections.emptyList();
         }
         return cellLines;
     }
 
     /**
+     * Retrieves child Seed Lot records from the given list of Cell Line models.
      * 
      * @param cellLines
      * @return
@@ -82,12 +92,13 @@ public class SeedLotSelectList extends ExemplarVeloxServerPlugin<SelectionListCo
         relationshipMan.loadChildren(cellLines, C_SeedLotModel.class);
         List<C_SeedLotModel> seedList = CollectionUtils.flattenCollectionRemoveDuplicates(
                 RecordModelUtil.getFromAll(cellLines, Children.ofType(C_SeedLotModel.class)));
-        CollectionUtils.removeNullValues(seedList);
-        return seedList;
+        if (seedList == null || seedList.isEmpty()) {
+            return Collections.emptyList();
+        }        return seedList;
     }
 
    /**
-    * 
+    * Extracts Seed Lot IDs from the given list of Seed Lot models.
     * @param seedLots
     * @return
     */
